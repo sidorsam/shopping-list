@@ -342,7 +342,7 @@ function renderAuth() {
 
   verifyBtn.addEventListener('click', verify);
   otpInput.addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
   });
   otpInput.addEventListener('keydown', e => e.key === 'Enter' && verify());
 
