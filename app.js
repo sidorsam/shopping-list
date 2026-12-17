@@ -259,7 +259,7 @@ function renderAuth() {
     <div class="screen center">
       <div class="card">
         <h1>🛒 Список покупок</h1>
-        <p class="muted">Введите email — пришлём 6-значный код для входа. Без пароля.</p>
+        <p class="muted">Введите email — пришлём 8-значный код для входа. Без пароля.</p>
         <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email"
                style="width:100%;padding:11px 12px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin:12px 0">
         <button id="loginBtn" class="primary">Получить код</button>
