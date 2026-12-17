@@ -312,7 +312,7 @@ function renderAuth() {
   };
 
   const verify = async () => {
-    const token = otpInput.value.replace(/\D/g, '').slice(0, 6);
+    const token = otpInput.value.replace(/\D/g, '').slice(0, 8);
     if (token.length !== 8) {
       msg.textContent = 'Введите 8 цифр';
       msg.className = 'msg err';
