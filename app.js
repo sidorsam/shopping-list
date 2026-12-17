@@ -259,38 +259,105 @@ function renderAuth() {
     <div class="screen center">
       <div class="card">
         <h1>🛒 Список покупок</h1>
-        <p class="muted">Введите email — пришлём ссылку для входа. Без пароля.</p>
+        <p class="muted">Введите email — пришлём 6-значный код для входа. Без пароля.</p>
         <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email"
                style="width:100%;padding:11px 12px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin:12px 0">
-        <button id="loginBtn" class="primary">Получить ссылку</button>
+        <button id="loginBtn" class="primary">Получить код</button>
         <div id="authMsg" class="msg"></div>
+
+        <div id="otpBlock" hidden style="margin-top:16px">
+          <hr>
+          <p class="muted">Проверьте почту — там 6-значный код:</p>
+          <input id="otpInput" type="text" inputmode="numeric" maxlength="6"
+                 placeholder="000000" autocomplete="one-time-code"
+                 style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;
+                        font-size:22px;text-align:center;letter-spacing:6px;
+                        font-family:ui-monospace,monospace;margin:8px 0">
+          <button id="verifyBtn" class="primary">Войти</button>
+          <button id="changeEmailBtn" class="link" style="margin-top:8px">← Изменить email</button>
+        </div>
       </div>
     </div>`;
 
   const input = document.getElementById('emailInput');
-  const btn = document.getElementById('loginBtn');
+  const loginBtn = document.getElementById('loginBtn');
   const msg = document.getElementById('authMsg');
+  const otpBlock = document.getElementById('otpBlock');
+  const otpInput = document.getElementById('otpInput');
+  const verifyBtn = document.getElementById('verifyBtn');
+  const changeBtn = document.getElementById('changeEmailBtn');
 
-  const submit = async () => {
+  let sentToEmail = null;
+
+  const sendCode = async () => {
     const email = input.value.trim();
     if (!email) return;
-    btn.disabled = true;
+    loginBtn.disabled = true;
     msg.textContent = 'Отправляем…';
     msg.className = 'msg';
     try {
       await signInWithEmail(email);
-      msg.textContent = '✅ Проверьте почту — там ссылка для входа';
+      sentToEmail = email;
+      msg.textContent = '✅ Код отправлен на ' + email;
       msg.className = 'msg ok';
+      otpBlock.hidden = false;
+      input.disabled = true;
+      loginBtn.disabled = true;
+      setTimeout(() => otpInput.focus(), 100);
     } catch (e) {
       msg.textContent = '❌ ' + (e.message || 'Ошибка');
       msg.className = 'msg err';
-    } finally {
-      btn.disabled = false;
+      loginBtn.disabled = false;
     }
   };
-  btn.addEventListener('click', submit);
-  input.addEventListener('keydown', e => e.key === 'Enter' && submit());
-  input.focus();
+
+  const verify = async () => {
+    const token = otpInput.value.replace(/\D/g, '').slice(0, 6);
+    if (token.length !== 6) {
+      msg.textContent = 'Введите 6 цифр';
+      msg.className = 'msg err';
+      return;
+    }
+    if (!sentToEmail) return;
+    verifyBtn.disabled = true;
+    msg.textContent = 'Проверяем код…';
+    msg.className = 'msg';
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        email: sentToEmail,
+        token,
+        type: 'email'
+      });
+      if (error) throw error;
+      // onAuthStateChange сам подхватит сессию — экран перерисуется автоматически
+    } catch (e) {
+      msg.textContent = '❌ ' + (e.message || 'Неверный код');
+      msg.className = 'msg err';
+      verifyBtn.disabled = false;
+    }
+  };
+
+  loginBtn.addEventListener('click', sendCode);
+  input.addEventListener('keydown', e => e.key === 'Enter' && sendCode());
+
+  verifyBtn.addEventListener('click', verify);
+  otpInput.addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+  });
+  otpInput.addEventListener('keydown', e => e.key === 'Enter' && verify());
+
+  changeBtn.addEventListener('click', () => {
+    sentToEmail = null;
+    input.disabled = false;
+    loginBtn.disabled = false;
+    otpBlock.hidden = true;
+    otpInput.value = '';
+    msg.textContent = '';
+    msg.className = 'msg';
+    input.focus();
+  });
+
+  if (!sentToEmail) input.focus();
 }
 
 function renderNoLists() {
