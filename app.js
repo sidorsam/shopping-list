@@ -353,7 +353,10 @@ function renderMain() {
     <div id="listsContainer"></div>
     <div class="lists-header">
       <span>Другие списки</span>
-      <button id="showAddList">+ Добавить</button>
+      <div class="lists-header-actions">
+        <button id="showJoinList">Присоединиться</button>
+        <button id="showAddList">+ Добавить</button>
+      </div>
     </div>
     <div id="addListForm" class="add-list-form" hidden>
       <input id="newListName" placeholder="Название (напр. Новый год)" autocomplete="off">
@@ -361,6 +364,7 @@ function renderMain() {
       <button id="cancelNewList" class="cancel">Отмена</button>
     </div>
     <div id="otherLists"></div>
+
     <div id="inviteDialog" class="modal" hidden>
       <div class="modal-content">
         <h3 id="inviteTitle">Пригласить</h3>
@@ -368,6 +372,18 @@ function renderMain() {
         <div id="inviteCode" class="code-display"></div>
         <button id="copyCode" class="primary">Скопировать</button>
         <button id="closeInvite" class="cancel">Закрыть</button>
+      </div>
+    </div>
+
+    <div id="joinDialog" class="modal" hidden>
+      <div class="modal-content">
+        <h3>Присоединиться к списку</h3>
+        <p class="muted">Введите 8-символьный код приглашения</p>
+        <input id="joinCodeInput" type="text" maxlength="8"
+               placeholder="XXXXXXXX" autocomplete="off" class="code-input">
+        <div id="joinMsg" class="msg"></div>
+        <button id="joinConfirmBtn" class="primary">Войти</button>
+        <button id="joinCancelBtn" class="cancel">Закрыть</button>
       </div>
     </div>`;
 
@@ -377,6 +393,7 @@ function renderMain() {
 
   renderListsIntoDOM();
 
+  // --- создание списка ---
   const addForm = document.getElementById('addListForm');
   const newInput = document.getElementById('newListName');
   document.getElementById('showAddList').addEventListener('click', () => {
@@ -395,6 +412,7 @@ function renderMain() {
   document.getElementById('confirmNewList').addEventListener('click', doCreate);
   newInput.addEventListener('keydown', e => e.key === 'Enter' && doCreate());
 
+  // --- приглашение ---
   document.getElementById('closeInvite').addEventListener('click', () => {
     document.getElementById('inviteDialog').hidden = true;
   });
@@ -405,6 +423,47 @@ function renderMain() {
       btn.textContent = '✓ Скопировано';
       setTimeout(() => { btn.textContent = 'Скопировать'; }, 1500);
     });
+  });
+
+  // --- присоединение по коду ---
+  const joinDialog = document.getElementById('joinDialog');
+  const joinInput = document.getElementById('joinCodeInput');
+  const joinMsg = document.getElementById('joinMsg');
+  const joinBtn = document.getElementById('joinConfirmBtn');
+
+  document.getElementById('showJoinList').addEventListener('click', () => {
+    joinDialog.hidden = false;
+    joinInput.value = '';
+    joinMsg.textContent = '';
+    joinMsg.className = 'msg';
+    joinBtn.disabled = false;
+    setTimeout(() => joinInput.focus(), 50);
+  });
+
+  document.getElementById('joinCancelBtn').addEventListener('click', () => {
+    joinDialog.hidden = true;
+    joinInput.value = '';
+  });
+
+  const doJoin = async () => {
+    const code = joinInput.value.trim();
+    if (!code) return;
+    joinBtn.disabled = true;
+    joinMsg.textContent = 'Проверяем код…';
+    joinMsg.className = 'msg';
+    try {
+      await joinByCode(code);
+      // joinByCode сам вызывает render() — диалог исчезнет вместе со старым DOM
+    } catch (e) {
+      joinMsg.textContent = '❌ ' + (e.message || 'Неверный или истёкший код');
+      joinMsg.className = 'msg err';
+      joinBtn.disabled = false;
+    }
+  };
+  joinBtn.addEventListener('click', doJoin);
+  joinInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); doJoin(); }
+    if (e.key === 'Escape') document.getElementById('joinCancelBtn').click();
   });
 }
 
