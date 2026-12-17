@@ -267,9 +267,9 @@ function renderAuth() {
 
         <div id="otpBlock" hidden style="margin-top:16px">
           <hr>
-          <p class="muted">Проверьте почту — там 6-значный код:</p>
-          <input id="otpInput" type="text" inputmode="numeric" maxlength="6"
-                 placeholder="000000" autocomplete="one-time-code"
+          <p class="muted">Проверьте почту — там 8-значный код:</p>
+          <input id="otpInput" type="text" inputmode="numeric" maxlength="8"
+                 placeholder="00000000" autocomplete="one-time-code"
                  style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;
                         font-size:22px;text-align:center;letter-spacing:6px;
                         font-family:ui-monospace,monospace;margin:8px 0">
