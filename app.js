@@ -154,10 +154,6 @@ function handleItemEvent(listId, payload) {
   refreshListSection(listId);
 }
 
-// ВРЕМЕННО, перед createList(...)
-const { data: { session } } = await supabase.auth.getSession();
-console.log('SESSION:', session?.user?.id, '| access_token length:', session?.access_token?.length);
-
 // ==================== ACTIONS ====================
 async function createList(name, isMain = false) {
   const { data, error } = await supabase.rpc('create_list', {
