@@ -36,17 +36,13 @@ header.top h1 { font-size: 20px; margin: 0; }
 .list-card.main { border: 2px solid #2e7d32; }
 .list-header-main { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .list-header-main h2 { font-size: 17px; margin: 0; color: #2e7d32; }
+.list-header-btns { display: flex; gap: 4px; }
 
 .list-header { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 4px 0; }
 .list-header h3 { font-size: 16px; margin: 0; flex: 1; font-weight: 600; }
 .chevron { width: 14px; display: inline-block; text-align: center; color: #666; font-size: 11px; }
 .count { font-size: 12px; color: #888; padding: 2px 8px; border-radius: 10px; background: #f0f0f2; min-width: 24px; text-align: center; }
 .count.done { background: #e8f5e9; color: #2e7d32; font-weight: 600; }
-.share-btn, .del-list { background: none; border: none; cursor: pointer; font-size: 15px; padding: 4px 6px; border-radius: 6px; }
-.share-btn { color: #2e7d32; opacity: .7; }
-.share-btn:hover { opacity: 1; background: #e8f5e9; }
-.del-list { color: #c62828; opacity: .6; }
-.del-list:hover { opacity: 1; background: #fdecea; }
 .list-body { margin-top: 10px; }
 
 .add-row { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -57,15 +53,54 @@ ul.items { list-style: none; padding: 0; margin: 0; }
 ul.items li { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid #f0f0f2; }
 ul.items li:last-child { border-bottom: none; }
 ul.items li.checked .name { text-decoration: line-through; color: #999; }
-.name { flex: 1; }
+.name { flex: 1; min-width: 0; }
 .meta { font-size: 12px; color: #999; margin-top: 2px; }
-.del { background: none; border: none; color: #c62828; font-size: 16px; cursor: pointer; padding: 4px; }
 .empty { color: #aaa; padding: 12px 6px; font-size: 14px; }
+
+/* ============================================
+   КНОПКИ-ИКОНКИ — единый стиль, без рамок
+   ============================================ */
+.members-btn,
+.edit,
+.del,
+.share-btn,
+.del-list {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s;
+  flex-shrink: 0;
+}
+
+.members-btn { color: #555; }
+.members-btn:hover { background: #eef; }
+
+.edit { color: #2e7d32; font-size: 14px; }
+.edit:hover { background: #e8f5e9; }
+
+.del { color: #c62828; font-size: 16px; }
+.del:hover { background: #fdecea; }
+
+.share-btn { color: #2e7d32; opacity: .7; }
+.share-btn:hover { opacity: 1; background: #e8f5e9; }
+.share-btn:disabled { opacity: .25; cursor: not-allowed; }
+.share-btn:disabled:hover { background: none; opacity: .25; }
+
+.del-list { color: #c62828; opacity: .7; }
+.del-list:hover { opacity: 1; background: #fdecea; }
 
 .lists-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px; }
 .lists-header span { font-size: 14px; color: #666; font-weight: 600; }
 .lists-header button { background: none; border: 1px dashed #bbb; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; color: #444; }
 .lists-header button:hover { border-color: #2e7d32; color: #2e7d32; }
+.lists-header-actions { display: flex; gap: 8px; }
 
 .add-list-form { display: flex; gap: 8px; margin-bottom: 12px; }
 .add-list-form input { flex: 1; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
@@ -78,8 +113,9 @@ ul.items li.checked .name { text-decoration: line-through; color: #999; }
 .code-display { font-family: ui-monospace, monospace; font-size: 26px; font-weight: 700; letter-spacing: 3px; padding: 16px; background: #f0f0f2; border-radius: 10px; margin: 16px 0; color: #2e7d32; }
 .modal-content button { margin-top: 8px; width: 100%; }
 .modal-content .cancel { padding: 11px 16px; border: none; background: #eee; color: #444; border-radius: 8px; font-size: 15px; cursor: pointer; }
+
 [hidden] { display: none !important; }
-.lists-header-actions { display: flex; gap: 8px; }
+
 .code-input {
   width: 100%;
   padding: 14px;
@@ -92,24 +128,69 @@ ul.items li.checked .name { text-decoration: line-through; color: #999; }
   text-transform: uppercase;
   margin: 12px 0;
   box-sizing: border-box;
-  /* ник и кнопки */
-.list-header-btns { display: flex; gap: 4px; }
-.members-btn { background: none; border: none; cursor: pointer; font-size: 15px; padding: 4px 6px; border-radius: 6px; color: #555; }
-.members-btn:hover { background: #eef; }
-.edit { background: none; border: none; color: #2e7d32; font-size: 14px; cursor: pointer; padding: 4px; }
-.edit:hover { opacity: .7; }
-
-/* модалка участников */
-.members-list { margin: 12px 0; text-align: left; }
-.member-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px solid #f0f0f2; }
-.member-row:last-child { border-bottom: none; }
-.member-info { display: flex; align-items: center; gap: 8px; }
-.member-icon { font-size: 16px; width: 20px; text-align: center; }
-.member-name { font-size: 15px; }
-.member-controls { display: flex; gap: 4px; }
-.mini-btn { background: none; border: 1px solid #ddd; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-.mini-btn:hover { background: #f5f5f7; }
-.mini-btn.danger { color: #c62828; border-color: #f5c6c6; }
-.mini-btn.danger:hover { background: #fdecea; }
 }
 .code-input:focus { outline: none; border-color: #2e7d32; }
+
+/* ============================================
+   УЧАСТНИКИ — новая вёрстка
+   ============================================ */
+.members-list { margin: 12px 0; text-align: left; }
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #f0f0f2;
+  min-height: 48px;
+}
+.member-row:last-child { border-bottom: none; }
+
+.member-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.member-name {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-controls {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   МИНИ-КНОПКИ в диалоге участников — без рамок
+   ============================================ */
+.mini-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1;
+  color: #555;
+  min-width: 40px;
+  transition: background .12s;
+}
+.mini-btn:hover { background: #f0f0f2; }
+.mini-btn:active { background: #e5e5ea; }
+
+.mini-btn.danger { color: #c62828; }
+.mini-btn.danger:hover { background: #fdecea; }
