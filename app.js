@@ -10,6 +10,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 const state = {
   user: null,
   myProfile: null,   // { display_name }
+  myRoles: {},
   lists: [],
   items: {},
   profiles: {},
@@ -119,11 +120,15 @@ async function loadAllData() {
 
   const { data: rows, error } = await supabase
     .from('list_members')
-    .select('list_id, lists(id, name, is_main, owner_id, created_at)')
+    .select('list_id, role, lists(id, name, is_main, owner_id, created_at)')
     .eq('user_id', state.user.id);
   if (error) { console.error(error); return; }
-
-  state.lists = (rows || []).map(r => r.lists).filter(Boolean);
+  
+  state.myRoles = {};
+  state.lists = (rows || []).map(r => {
+    state.myRoles[r.list_id] = r.role;
+    return r.lists;
+  }).filter(Boolean);
 
   // восстановить collapsed: main всегда развёрнут, остальные — из localStorage, новые — свёрнуты
   state.lists.forEach(l => {
@@ -822,7 +827,15 @@ function createListSection(list, isMain) {
     });
   }
 
-  section.querySelector('.share-btn').addEventListener('click', () => openInvite(list));
+  const myRole = state.myRoles[list.id];
+  const canInvite = myRole === 'owner' || myRole === 'admin';
+  const shareBtn = section.querySelector('.share-btn');
+  if (canInvite) {
+    shareBtn.addEventListener('click', () => openInvite(list));
+  } else {
+    shareBtn.disabled = true;
+    shareBtn.title = 'Приглашать могут только создатель и админ';
+  }
   section.querySelector('.members-btn').addEventListener('click', () => openMembers(list));
 
   const addInput = section.querySelector('.add-input');
