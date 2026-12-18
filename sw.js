@@ -1,4 +1,4 @@
-const CACHE = 'shopping-list-v4'; // было v1
+const CACHE = 'shopping-list-v5'; // было v1
 const ASSETS = [
   './', './index.html', './app.js', './style.css', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png'
